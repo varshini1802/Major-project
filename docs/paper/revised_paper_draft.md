@@ -1,6 +1,6 @@
 # Computational Analysis of Crime and Social Systems Using Machine Learning (ML) and Deep Learning (DL)
 
-*Revised Conference Paper Draft — Methodology and Results Sections Formally Updated in Accordance with Faculty Review*
+*IEEE Conference Research Paper Draft*
 
 ---
 
@@ -8,9 +8,7 @@
 
 Crime is an important social issue that affects the safety and well-being of individuals and communities. This project presents a computational analysis of crime and social systems using Machine Learning (ML) and Deep Learning (DL). The study uses crime data from Chicago and India (NCRB) to identify crime patterns, important features, and suitable classification models. The datasets were first inspected, cleaned, standardized, and integrated where required. Missing values, duplicate records, inconsistent formats, high dimensionality, class imbalance, and possible data leakage were carefully addressed. Exploratory Data Analysis (EDA) was then performed to study crime patterns based on time, location, crime type, and other relevant attributes.
 
-For the Chicago dataset, the Domestic attribute was used to classify records into Domestic and Non-Domestic crimes. Different ML and DL models, including Logistic Regression, Random Forest, HistGradientBoosting, XGBoost, MLP with embeddings, and FT-Transformer, were developed and compared. On the unseen 2025 test data, all final models achieved more than 82% accuracy, with FT-Transformer achieving the highest accuracy of 83.32%, while the MLP achieved the highest balanced accuracy, recall, F1-score, and ROC-AUC. For the NCRB dataset, crime variables were grouped into six major categories and a five-level violent-crime target was created. The enhanced MLP achieved the best overall performance with 90.76% accuracy and 90.76% F1-score. The results show that careful preprocessing, feature selection, feature engineering, leakage checking, and model comparison are important for reliable computational crime analysis.
-
-*What does the study contribute? Why do researchers need to care?*
+For the Chicago dataset, the Domestic attribute was used to classify records into Domestic and Non-Domestic crimes. Different ML and DL models, including Logistic Regression, Random Forest, HistGradientBoosting, XGBoost, MLP with embeddings, and FT-Transformer, were developed and compared. On the unseen 2025 test data, all final models achieved more than 82% accuracy, with FT-Transformer achieving the highest accuracy of 83.32%, while the MLP achieved the highest balanced accuracy, recall, F1-score, and ROC-AUC. For the Indian NCRB dataset, crime variables across districts were aggregated into six major crime categories, and a five-level violent-crime burden target was created using frozen training-derived quantile thresholds. Under a chronological protocol with five random seeds and a locked 671-row cohort, all targeting year 2013 (the configured 2013-2014 test window contributes no 2014 sequences to the common cohort), the enhanced LSTM achieved mean accuracy 0.7273 ± 0.0061 and mean Macro F1 0.7097 ± 0.0066 across five seeds. These are descriptive results on the fixed cohort; direct and possible indirect relationships between target components and grouped predictors remain a limitation. A five-seed forward one-feature addition study found architecture-dependent changes relative to the same-seed six-group baseline; it does not establish causal feature effects or generalization beyond this cohort. The NCRB results illustrate the value of chronological evaluation and multi-seed reporting, while also requiring explicit disclosure of target-predictor source overlap and unresolved operational data availability.
 
 ---
 
@@ -85,7 +83,7 @@ Kshatri et al. [12] developed an innovative crime detection model that uses big-
 
 ---
 
-## 3. Methodology (Revised Version)
+## 3. Methodology
 
 This project was performed in a step-by-step manner, where the first step involved collecting and understanding the crime data, the second involved designing different machine learning and deep learning models, and the last step was to compare the results. The project analysed crime data collected from various sources, at both the local and district level, to identify crime patterns. A number of experiments were conducted during the development to improve the understanding of the data, selection of useful features, development of appropriate target variables and improving the model results. The high dimensionality, class imbalance, potential data leakage and large datasets were also tackled.
 
@@ -104,11 +102,11 @@ Two different target variables were designed for the two crime-analysis tasks:
 2. **NCRB Dataset**: To establish a 5-level classification of violent crime, all violent IPC offenses were combined into a district-year continuous measure called `VIOLENT_CRIME_BURDEN`. In early experiments, this burden was binned into five classes using a rank-based quantile method (`rank(method="first")`), which arbitrarily broke ties based on dataset row order. Following supervisor review, this arbitrary ordering dependency was resolved:
    - Four frozen numeric cutoffs were fitted exclusively on 2001–2010 training data: **107.0, 237.0, 362.0, and 563.0**.
    - A right-closed classification rule was implemented (`np.searchsorted(boundaries, burden, side="right") + 1`), ensuring that all observations with identical burdens receive the exact same class label deterministically:
-     - **Class 1 (Lowest)**: $\text{Burden} \le 107$
-     - **Class 2 (Low-to-Moderate)**: $107 < \text{Burden} \le 237$
-     - **Class 3 (Moderate)**: $237 < \text{Burden} \le 362$
-     - **Class 4 (Moderate-to-High)**: $362 < \text{Burden} \le 563$
-     - **Class 5 (Highest)**: $\text{Burden} > 563$
+     - **Class 1 (Lowest)**: $	ext{Burden} \le 107$
+     - **Class 2 (Low-to-Moderate)**: $107 < 	ext{Burden} \le 237$
+     - **Class 3 (Moderate)**: $237 < 	ext{Burden} \le 362$
+     - **Class 4 (Moderate-to-High)**: $362 < 	ext{Burden} \le 563$
+     - **Class 5 (Highest)**: $	ext{Burden} > 563$
    - Out of 9,856 integrated rows, 9,631 have valid target values and 225 rows with all-missing violent IPC components are preserved as missing without artificial target substitution.
 
 ### 3.5 Crime Grouping
@@ -140,14 +138,14 @@ Five engineered predictors were derived to capture aggregate volume, diversity, 
 3. `CRIME_DIVERSITY_INDEX`: Normalized Shannon entropy across the six groups.
 4. `PREV_YEAR_TOTAL_CRIME`: Total grouped crime for the *same district* from calendar year $t-1$, verified through keyed geographical lookups (`STATE` + `UNIT_NAME` + `YEAR`).
 5. `YOY_TOTAL_CRIME_CHANGE`: Difference between current total and previous-year total:
-$$\text{YOY\_TOTAL\_CRIME\_CHANGE} = \text{TOTAL\_GROUPED\_CRIME}_t - \text{PREV\_YEAR\_TOTAL\_CRIME}_{t-1}$$
+$$	ext{YOY\_TOTAL\_CRIME\_CHANGE} = 	ext{TOTAL\_GROUPED\_CRIME}_t - 	ext{PREV\_YEAR\_TOTAL\_CRIME}_{t-1}$$
 
 Two primary feature sets were compared:
 - **Baseline (6 features)**: The six grouped crime measures.
 - **Enhanced (11 features)**: The six grouped measures + the five engineered features.
 
-### 3.10 Data Leakage Checking & Resolution
-A rigorous leakage audit identified that nine violent IPC source variables (`IPC_MURDER`, `IPC_RAPE`, `IPC_ROBBERY`, etc.) were shared between the target burden calculation and the six grouped predictors. Descriptively, these shared counts constituted **76.592%** of the total violent crime burden across valid-target rows. When contemporaneous (same-year) predictors are used, models achieve artificially inflated accuracy (e.g. 90.76%) by reconstructing the target from its own components.
+### 3.10 Target Overlap and Temporal Leakage Controls
+A rigorous leakage audit identified that nine violent IPC source variables (`IPC_MURDER`, `IPC_RAPE`, `IPC_ROBBERY`, etc.) were shared between the target burden calculation and the six grouped predictors. Descriptively, these shared counts constituted **76.592%** of the total violent crime burden across valid-target rows. When contemporaneous (same-year) predictors are used, models achieve artificially inflated accuracy (e.g. 90.76% with MLP) by reconstructing the target from its own components.
 
 To resolve target–predictor leakage and establish scientifically valid future forecasting:
 1. **Temporal Horizon Enforcement**: For forecasting year $t$, tabular models are strictly restricted to predictors observed in year $t-1$.
@@ -158,29 +156,29 @@ To resolve target–predictor leakage and establish scientifically valid future 
 Random train–test splits leak temporal trends and district-level constants. Therefore, strict chronological partitioning was enforced for the NCRB forecasting study:
 - **Training Period**: 2001–2010 (10 calendar years)
 - **Validation Period**: 2011–2012 (2 calendar years; used strictly for model selection and early stopping)
-- **Locked Test Period**: 2013–2014 (2 calendar years; locked until final evaluation)
+- **Configured Locked Test Window**: 2013–2014 (2 calendar years; locked comparative evaluation cohort)
 
-To ensure an exact, fair comparison between baseline (6 features) and enhanced (11 features) sequence models, the paired evaluation was restricted to a common cohort of **5,842 valid three-year sequences** (3,847 training, 1,324 validation, and 671 locked test instances). Missing historical records and nonfinite histories were rejected rather than synthetically imputed.
+To ensure an exact, fair comparison between baseline (6 features) and enhanced (11 features) sequence models, the paired evaluation was restricted to a common cohort of **5,842 valid three-year sequences** (3,847 training, 1,324 validation, and 671 locked test instances). Missing historical records and nonfinite histories were rejected rather than synthetically imputed. The configured test window is 2013-2014; inspection of all five seeds shows that the 671 common-cohort test predictions are from target year 2013, with no 2014 sequences. This cohort was evaluated across comparative model iterations and feature configurations, so it is a locked comparative evaluation cohort rather than an untouched one-time benchmark.
 
-### 3.12 Machine-Learning Models
-For NCRB forecasting, the following models were evaluated:
-- **Logistic Regression**: Regularized linear baseline using keyed lag-1 features from $t-1$.
+### 3.12 Machine-Learning Benchmark Models
+For NCRB forecasting, the following reference models were evaluated:
+- **Logistic Regression**: Regularized linear baseline using keyed lag-1 features from calendar year $t-1$.
 - **Majority-Class Baseline**: Predicts the most frequent class in the training data (Class 5), establishing the naive benchmark.
 
 ### 3.13 Deep-Learning Sequence Models
-Recurrent sequence models were implemented to capture multi-year dependencies from 3-step historical sequences ($[t-3, t-2, t-1] \rightarrow \text{target}_t$):
-- **Gated Recurrent Unit (GRU)**: 64 hidden units, dropout 0.2, Adam optimizer, sparse categorical cross-entropy loss.
-- **Long Short-Term Memory (LSTM)**: 64 memory cells, dropout 0.2, Adam optimizer.
-Epoch selection was governed by validation macro F1. Preprocessing parameters were refitted on Train + Validation prior to locked test inference.
+Recurrent sequence models used three consecutive historical inputs from years t-3, t-2, and t-1 to predict the burden class at target year t.
 
-### 3.14 Model Evaluation & Feature Ablation Protocol
+- **Gated Recurrent Unit (GRU)** and **Long Short-Term Memory (LSTM)**: 64 recurrent units, dropout 0.25, a 32-unit ReLU dense layer, and a five-unit softmax output. Both used Adam and sparse categorical cross-entropy.
+The maximum training length was 100 epochs with batch size 64. The selected epoch maximized validation Macro F1; training stopped after 15 epochs without improvement. Feature-wise standardization was fitted on training sequences for validation selection and refitted on train plus validation before test inference. Seeds were 11, 23, 37, 53, and 71. Saved run metadata records Python 3.11.9, NumPy 2.0.2, pandas 2.3.3, scikit-learn 1.7.2, and TensorFlow 2.18.1; a specific CPU/GPU model was not recorded.
+
+### 3.14 Model Evaluation & Forward Feature Addition Protocol
 Model performance on the multi-class (5-level) target was evaluated using:
 - **Accuracy**: Proportion of correct classifications.
 - **Macro F1**: Unweighted mean of class-wise F1 scores, treating all 5 burden classes equally regardless of class support.
 - **Weighted F1**: Support-weighted mean F1 score.
 - **Macro One-vs-Rest ROC-AUC & Average Precision (AP)**: Multi-class discrimination metrics computed across predicted class probability distributions.
 - **Multi-Seed Robustness Protocol**: Evaluated across 5 fixed random seeds (11, 23, 37, 53, 71) to quantify optimization variability.
-- **Single-Feature Ablation Protocol**: To assess individual feature utility, each of the 5 engineered features was added individually to the 6-group baseline across all 5 seeds (50 total model fits), measuring the paired delta in Macro F1 relative to the same-seed baseline.
+- **Forward One-Feature Addition Protocol**: Each of 5 engineered features was added individually to the 6-group baseline across all 5 seeds (50 total model fits). The reported statistic is the paired test Macro F1 difference from the same-seed, same-architecture six-group baseline. This is feature addition, not backward feature removal; differences are descriptive fixed-test comparisons, not causal effects or inferential tests.
 
 ### 3.15 Challenges Faced During the Project
 Key challenges addressed include:
@@ -191,11 +189,11 @@ Key challenges addressed include:
 
 ### 3.16 Final Methodology Workflow
 The unified, verified experimental workflow is summarized below:
-$$\text{Data Ingestion \& Cleaning} \rightarrow \text{District Key Standardization} \rightarrow \text{Frozen Training Quantiles (107, 237, 362, 563)} \rightarrow \text{Crime Grouping (6 Baseline Groups)} \rightarrow \text{Temporal Feature Engineering (5 Features)} \rightarrow \text{Keyed Lag \& Sequence Construction (t-3 to t-1)} \rightarrow \text{Chronological Split (2001-10 / 2011-12 / 2013-14)} \rightarrow \text{Validation Selection} \rightarrow \text{Locked Test Inference (671 Cases)} \rightarrow \text{5-Seed Ablation Study}$$
+$$\text{Data Ingestion \& Cleaning} \rightarrow \text{District Key Standardization} \rightarrow \text{Frozen Training Quantiles (107, 237, 362, 563)} \rightarrow \text{Crime Grouping (6 Baseline Groups)} \rightarrow \text{Temporal Feature Engineering (5 Features)} \rightarrow \text{Keyed Lag \& Sequence Construction (t-3 to t-1)} \rightarrow \text{Configured Chronological Split (2001-10 / 2011-12 / 2013-14; common-cohort test predictions target 2013 only)} \rightarrow \text{Validation Selection} \rightarrow \text{Locked Test Inference (671 Cases)} \rightarrow \text{5-Seed Feature-Addition Analysis}$$
 
 ---
 
-## 4. Results and Performance Analysis (Revised Version)
+## 4. Results and Performance Analysis
 
 ### 4.1 Exploratory Analysis of the Chicago Crime Dataset
 Temporal, categorical, spatial and domestic-crime patterns were determined through exploratory analysis. The most commonly reported types of crime reported were Theft, Battery and Criminal Damage. The number of crimes reported varied from year to year, by month, day and hour, and there were definite peaks in the number of crimes reported on some days and at some times during the month. There was also spatial variation in crime with areas of concentration across community areas. The difference between domestic and non-domestic distribution was quite high, with approximately 81.6% of the records being non-domestic and 18.4% being domestic records. There were also certain geographical variables which were highly correlated such as beat and district.
@@ -203,7 +201,7 @@ Temporal, categorical, spatial and domestic-crime patterns were determined throu
 ### 4.2 Initial and Final Classification Results – Chicago Dataset
 The first trials gave the following accuracy for the models: Logistic Regression - 35.25%, Random Forest - 34.66%, Linear SVM - 35.21%, Naive Bayes - 31.64% and KNN - 25.59%. These results were positive, and more pre-processing, feature selection, leakage checking, and pipeline refinement were done.
 
-#### Table I. Initial Classification Performance (Chicago)
+#### TABLE I. INITIAL CLASSIFICATION PERFORMANCE (CHICAGO)
 | Model | Accuracy | Precision | Recall | F1-score |
 |---|---|---|---|---|
 | Logistic Regression | 35.25% | 34.46% | 35.25% | 33.83% |
@@ -214,7 +212,7 @@ The first trials gave the following accuracy for the models: Logistic Regression
 
 After leakage checking and chronological splitting, the last set of models was tested on an unseen set of 2025 records of 236,927. All the seven models had an accuracy of > 82%. The highest Accuracy was achieved by FT-Transformer while MLP achieved the highest Balanced Accuracy, Recall, F1-score and ROC-AUC.
 
-#### Table II. Final Classification Performance (Chicago 2025 Test Set)
+#### TABLE II. FINAL CLASSIFICATION PERFORMANCE (CHICAGO 2025 TEST SET)
 | Rank | Model | Type | Accuracy | Balanced Accuracy | Precision | Recall | F1-score | ROC-AUC |
 |---|---|---|---|---|---|---|---|---|
 | 1 | MLP (Embeddings) | Deep Learning | 83.27% | 83.36% | 53.97% | 83.50% | 65.56% | 91.36% |
@@ -229,13 +227,13 @@ After leakage checking and chronological splitting, the last set of models was t
 
 ### 4.3 NCRB Violent-Crime Forecasting and Feature Evaluation Results
 
-Following the supervisor's evaluation, all experimental results for the NCRB dataset were recomputed using the leakage-free chronological protocol. Same-year classification results are superseded by future-year forecasting on the locked 2013–2014 test set.
+Following the experimental audit, corrected NCRB forecasting results were evaluated using chronological target-year partitions; however, source-component overlap and operational historical availability remain limitations. Same-year classification results (including the historical 90.76% MLP score) are superseded by out-of-sample future-year forecasting on the locked 671-row test cohort (all target year 2013).
 
-#### Target Class Distribution
-Under the frozen training thresholds (107, 237, 362, 563), the class counts across partitions are detailed in Table III. The test support reflects the locked 671-row common cohort of districts with complete consecutive three-year histories.
+#### A. Target Class Distribution
+Under the frozen training thresholds (107, 237, 362, 563), the class counts across partitions are detailed in Table III. The test support reflects 671 district-year records from target year 2013; the configured 2013-2014 test window contributes no 2014 sequences to the common cohort.
 
-#### Table III. Distribution of Violent-Crime Target Burden Classes
-| Target Level | Burden Range | Full Dataset (9,631 rows) | Common Sequence Train (3,847 rows) | Common Sequence Validation (1,324 rows) | Locked Test Cohort (671 rows) |
+#### TABLE III. NCRB VIOLENT-CRIME BURDEN CLASS DISTRIBUTION (LOCKED TEST SUPPORT: 671 ROWS, ALL TARGET YEAR 2013)
+| Target Level | Burden Range | Full Dataset (9,631 rows) | Common Sequence Train (3,847 rows) | Common Sequence Validation (1,324 rows) | Locked Test Cohort (671 rows; target year 2013) |
 |---|---|---|---|---|---|
 | **Class 1 (Lowest)** | $\text{Burden} \le 107$ | 1,938 (20.12%) | 728 (18.92%) | 245 (18.50%) | 113 (16.84%) |
 | **Class 2 (Low-to-Moderate)** | $107 < \text{Burden} \le 237$ | 1,824 (18.94%) | 758 (19.70%) | 204 (15.41%) | 76 (11.33%) |
@@ -243,26 +241,49 @@ Under the frozen training thresholds (107, 237, 362, 563), the class counts acro
 | **Class 4 (Moderate-to-High)** | $362 < \text{Burden} \le 563$ | 1,968 (20.43%) | 787 (20.46%) | 310 (23.41%) | 145 (21.61%) |
 | **Class 5 (Highest)** | $\text{Burden} > 563$ | 2,070 (21.49%) | 780 (20.28%) | 340 (25.68%) | 232 (34.58%) |
 
-#### Controlled Forecasting Performance on Locked Test Cohort
-Table IV reports the evaluation metrics for the controlled v4 models on the locked 671 test instances. All recurrent models substantially outperform the majority baseline (Macro F1 = 0.1028) and tabular logistic regression (Macro F1 = 0.6761).
+#### B. Primary Multi-Seed Recurrent Forecasting Performance
+To account for optimization stochasticity, recurrent deep learning models (GRU and LSTM) were trained across five fixed random seeds (11, 23, 37, 53, 71) using consecutive 3-year historical input sequences ($[t-3, t-2, t-1]$) to forecast the 5-level violent burden at year $t$. Table IV presents the primary five-seed mean metrics on the locked 671-row test cohort (all target year 2013). Values after ± are sample standard deviations across seeds, not confidence intervals.
 
-#### Table IV. Controlled Forecasting Performance (Locked 2013–2014 Test Cohort, Seed 42)
-| Feature Variant | Model Architecture | Test Accuracy | Macro F1 | Weighted F1 | Macro OvR ROC-AUC | Macro Mean OvR AP |
-|---|---|---:|---:|---:|---:|---:|
-| **Baseline (6 Groups)** | GRU | 0.7168 | 0.7020 | 0.7228 | 0.9375 | 0.7246 |
-| **Enhanced (11 Features)** | GRU | 0.7198 | 0.7054 | 0.7250 | 0.9345 | 0.7133 |
-| **Baseline (6 Groups)** | LSTM | **0.7228** | **0.7041** | **0.7275** | **0.9374** | 0.7209 |
-| **Enhanced (11 Features)** | LSTM | 0.7198 | 0.6996 | 0.7240 | 0.9354 | **0.7244** |
-| **Baseline (6 Groups)** | Logistic Regression | 0.6960 | 0.6761 | 0.7019 | 0.9327 | 0.7095 |
-| **Enhanced (11 Features)** | Logistic Regression | 0.6975 | 0.6762 | 0.7026 | 0.9312 | 0.7059 |
-| **Naive Benchmark** | Majority Classifier | 0.3458 | 0.1028 | 0.1777 | 0.5000 | 0.2000 |
+#### TABLE IV. PRIMARY MULTI-SEED RECURRENT FORECASTING PERFORMANCE (MEAN ± SD ACROSS FIVE SEEDS: 11, 23, 37, 53, 71; LOCKED 671-ROW TEST COHORT, TARGET YEAR 2013)
+| Model Architecture | Feature Configuration | Test Accuracy (mean ± SD) | Macro F1 (mean ± SD) | Weighted F1 (mean ± SD) | Macro OvR ROC-AUC (mean ± SD) |
+|---|---|---:|---:|---:|---:|
+| **GRU** | Baseline (6 Groups) | 0.7192 ± 0.0040 | 0.7005 ± 0.0062 | 0.7244 ± 0.0042 | 0.9371 ± 0.0020 |
+| **GRU** | Enhanced (11 Features) | 0.7249 ± 0.0082 | 0.7083 ± 0.0076 | 0.7298 ± 0.0079 | 0.9361 ± 0.0021 |
+| **LSTM** | Baseline (6 Groups) | 0.7159 ± 0.0023 | 0.6972 ± 0.0043 | 0.7217 ± 0.0023 | 0.9369 ± 0.0014 |
+| **LSTM** | Enhanced (11 Features) | **0.7273 ± 0.0061** | **0.7097 ± 0.0066** | **0.7319 ± 0.0054** | 0.9364 ± 0.0017 |
 
-*All metrics recomputed and verified independently against saved test predictions and probability matrices.*
+As shown in Table IV, the Enhanced LSTM achieved the strongest overall performance among recurrent architectures, reaching mean accuracy 0.7273 ± 0.0061 and mean Macro F1 0.7097 ± 0.0066 across five seeds. On this fixed cohort, the enhanced configuration had higher mean Macro F1 and Weighted F1 than the six-group baseline for both recurrent architectures. These seed-level differences are descriptive; they do not establish generalization beyond this repeatedly evaluated cohort.
 
-#### Five-Seed Paired Robustness Analysis
-To ensure findings are not artifacts of a single initialization, models were trained across 5 random seeds (11, 23, 37, 53, 71). Table V summarizes the paired enhanced-minus-baseline differences on the identical locked test cohort.
+The macro F1 performance progression across baseline and enhanced input configurations is illustrated in Fig. 1.
 
-#### Table V. Five-Seed Paired Differences (Enhanced minus Baseline)
+![Fig. 1. Comparison of baseline and enhanced feature configurations using Macro F1 on the locked 671-row test cohort (all target year 2013).](../../outputs/reports/paper_figures/corrected_baseline_vs_enhanced_macro_f1.png)
+*Fig. 1. Comparison of baseline and enhanced feature configurations using Macro F1 on the locked 671-row test cohort (all target year 2013).*
+
+To examine initialization stability, Fig. 2 presents the five-seed comparison on the locked 671-row NCRB test cohort, all target year 2013; error bars show sample SD across seeds.
+
+![Fig. 2. Five-seed comparison of baseline and enhanced GRU and LSTM models on the locked 671-row NCRB test cohort, all target year 2013. Error bars represent variation across seeds.](../../outputs/reports/paper_figures/five_seed_macro_f1.png)
+*Fig. 2. Five-seed comparison of baseline and enhanced GRU and LSTM models on the locked 671-row NCRB test cohort, all target year 2013. Error bars represent variation across seeds.*
+
+#### C. Controlled Single-Run Benchmark Models
+To provide complete experimental transparency without confounding multi-seed averages with single-run executions, Table V reports the performance of reference tabular baselines and controlled single-seed (seed 42) sequence runs on the locked 671-row test cohort (all target year 2013).
+
+#### TABLE V. CONTROLLED SINGLE-RUN BENCHMARK MODELS (LOCKED 671-ROW TEST COHORT, TARGET YEAR 2013, SINGLE RUN)
+| Model Architecture | Feature Configuration | Protocol / Seed | Test Accuracy | Macro F1 | Weighted F1 | Macro OvR ROC-AUC | Macro OvR AP |
+|---|---|---|---:|---:|---:|---:|---:|
+| **Logistic Regression** | Baseline (6 Groups) | Lag $t-1$, Single Run | 0.6960 | 0.6761 | 0.7019 | 0.9327 | 0.7095 |
+| **Logistic Regression** | Enhanced (11 Features) | Lag $t-1$, Single Run | 0.6975 | 0.6762 | 0.7026 | 0.9312 | 0.7059 |
+| **Majority Baseline** | Class 5 Always | Deterministic Benchmark | 0.3458 | 0.1028 | 0.1777 | 0.5000 | 0.2000 |
+| **GRU (v4 Run)** | Baseline (6 Groups) | Sequence $t-3..t-1$, Seed 42 | 0.7168 | 0.7020 | 0.7228 | 0.9375 | 0.7246 |
+| **GRU (v4 Run)** | Enhanced (11 Features) | Sequence $t-3..t-1$, Seed 42 | 0.7198 | 0.7054 | 0.7250 | 0.9345 | 0.7133 |
+| **LSTM (v4 Run)** | Baseline (6 Groups) | Sequence $t-3..t-1$, Seed 42 | 0.7228 | 0.7041 | 0.7275 | 0.9374 | 0.7209 |
+| **LSTM (v4 Run)** | Enhanced (11 Features) | Sequence $t-3..t-1$, Seed 42 | 0.7198 | 0.6996 | 0.7240 | 0.9354 | 0.7244 |
+
+All recurrent sequence models substantially outperform the naive majority benchmark (Macro F1 = 0.1028) and tabular logistic regression (Macro F1 = 0.6761). Logistic regression exhibits minimal sensitivity to feature expansion (+0.00016 Macro F1 gain), demonstrating that linear models cannot effectively leverage multi-attribute non-linear interactions.
+
+#### D. Five-Seed Paired Difference Analysis
+To describe differences between the enhanced feature set and the baseline across random initializations, paired differences (Enhanced minus Baseline) were computed for each seed. Table VI details these differences across the five seeds (11, 23, 37, 53, 71).
+
+#### TABLE VI. FIVE-SEED PAIRED DIFFERENCES (ENHANCED MINUS BASELINE ACROSS SEEDS 11, 23, 37, 53, 71; LOCKED 671-ROW TEST COHORT, TARGET YEAR 2013)
 | Model | Metric Evaluated | Mean Paired Difference | SD Across Seeds | Seed Direction Counts |
 |---|---|---:|---:|---|
 | **GRU** | Test Macro F1 | +0.00785 | 0.00772 | Higher: 4, Lower: 1 |
@@ -273,30 +294,35 @@ To ensure findings are not artifacts of a single initialization, models were tra
 | **LSTM** | Macro OvR ROC-AUC | −0.00057 | 0.00185 | Higher: 3, Lower: 2 |
 | **Logistic Regression** | Test Macro F1 | +0.00016 | 0.00000 | Higher: 5, Lower: 0 |
 
-While LSTM exhibited a consistent positive average gain (+0.0125 Macro F1 across all 5 seeds), ROC-AUC was slightly lower, demonstrating that engineered features do not universally improve all performance dimensions.
+On this fixed cohort, the paired differences show that feature enhancement yielded positive gains in Macro F1 (+0.01248) and accuracy (+0.01133) across all five seeds. For GRU, gains were observed in 4 out of 5 seeds (+0.00785 Macro F1). However, ROC-AUC showed slight average reductions (−0.00057 for LSTM and −0.00099 for GRU), This pattern is descriptive and does not establish why the class predictions changed.
 
-#### Rigorous Feature Evaluation & Single-Feature Ablation Study
-Rather than assuming feature expansion is always beneficial, a systematic ablation study was conducted. Each engineered feature was added individually to the 6-group baseline across 5 seeds (50 total model fits). Table VI reports the mean paired change in Macro F1 and across-seed variability.
+#### E. Forward One-Feature Addition Study
+Rather than assuming feature expansion is always beneficial, a forward one-feature addition study was conducted. Each of the five engineered features was added individually to the six-group baseline across all five seeds (50 total model fits). Table VII reports the mean paired change in Macro F1 and across-seed variability.
 
-#### Table VI. Single-Feature Ablation Results (Mean $\Delta$ Macro F1 Relative to 6-Group Baseline)
-| One Engineered Feature Added | GRU Paired $\Delta$ Macro F1 (SD) | GRU Positive Seeds | LSTM Paired $\Delta$ Macro F1 (SD) | LSTM Positive Seeds |
-|---|---:|---|---:|---|
-| `ACTIVE_CRIME_GROUPS` | +0.00152 (0.00350) | 3 / 5 | +0.00446 (0.00571) | 4 / 5 |
-| `CRIME_DIVERSITY_INDEX` | −0.00178 (0.00848) | 2 / 5 | **+0.00580** (0.00577) | **5 / 5** |
-| `PREV_YEAR_TOTAL_CRIME` | −0.00106 (0.00580) | 3 / 5 | +0.00487 (0.00339) | **5 / 5** |
-| `TOTAL_GROUPED_CRIME` | −0.00425 (0.00454) | 1 / 5 | +0.00186 (0.00322) | 3 / 5 |
-| `YOY_TOTAL_CRIME_CHANGE`| −0.00511 (0.01408) | 2 / 5 | −0.00156 (0.00978) | 2 / 5 |
+#### TABLE VII. FORWARD ONE-FEATURE ADDITION RESULTS (MEAN $\Delta$ MACRO F1 RELATIVE TO 6-GROUP BASELINE ACROSS 5 SEEDS; LOCKED 671-ROW TEST COHORT, TARGET YEAR 2013)
+| One Engineered Feature Added | GRU Paired $\Delta$ Macro F1 (SD) | GRU Positive Seeds | LSTM Paired $\Delta$ Macro F1 (SD) | LSTM Positive Seeds | Empirical Effect |
+|---|---:|---|---:|---|---|
+| `ACTIVE_CRIME_GROUPS` | +0.00152 (0.00350) | 3 / 5 | +0.00446 (0.00571) | 4 / 5 | Minor / Mixed Positive Signal |
+| `CRIME_DIVERSITY_INDEX` | −0.00178 (0.00848) | 2 / 5 | **+0.00580** (0.00577) | **5 / 5** | Positive in 5/5 LSTM seeds; fixed cohort |
+| `PREV_YEAR_TOTAL_CRIME` | −0.00106 (0.00580) | 3 / 5 | +0.00487 (0.00339) | **5 / 5** | Positive in 5/5 LSTM seeds; fixed cohort |
+| `TOTAL_GROUPED_CRIME` | −0.00425 (0.00454) | 1 / 5 | +0.00186 (0.00322) | 3 / 5 | Mostly negative means; architecture-dependent |
+| `YOY_TOTAL_CRIME_CHANGE`| −0.00511 (0.01408) | 2 / 5 | −0.00156 (0.00978) | 2 / 5 | Negative means; variable across seeds |
 
-**Findings from Feature Evaluation**:
-1. `CRIME_DIVERSITY_INDEX` (Shannon entropy across crime types) and `PREV_YEAR_TOTAL_CRIME` provided consistent positive improvements for LSTM (+0.0058 and +0.0049 Macro F1 in all 5 seeds), confirming that historical diversity and aggregate volume provide meaningful temporal context.
+The paired change in test Macro F1 across five seeds is visualized in Fig. 3.
+
+![Fig. 3. Paired change in test Macro F1 obtained by adding each engineered feature individually to the six-group baseline across five seeds on the locked 671-row NCRB test cohort, all target year 2013.](../../outputs/reports/paper_figures/verified_five_seed_feature_ablation.png)
+*Fig. 3. Paired change in test Macro F1 obtained by adding each engineered feature individually to the six-group baseline across five seeds on the locked 671-row NCRB test cohort, all target year 2013.*
+
+**Descriptive Findings from Feature Addition**:
+1. `CRIME_DIVERSITY_INDEX` (Shannon entropy across crime groups) and `PREV_YEAR_TOTAL_CRIME` had positive mean paired differences for LSTM (+0.00580 and +0.00487 Macro F1); the GRU comparisons were mixed or negative. This fixed-cohort pattern is descriptive and does not establish generalizable or causal benefit.
 2. `TOTAL_GROUPED_CRIME` is largely redundant with the individual crime group inputs.
-3. `YOY_TOTAL_CRIME_CHANGE` introduced significant noise and degraded performance across both GRU and LSTM models.
-4. Feature selection should prioritize crime diversity and lagged totals while excluding unstable rate-of-change metrics.
+3. `YOY_TOTAL_CRIME_CHANGE` had negative mean paired Macro F1 differences for GRU (-0.00511) and LSTM (-0.00156), with substantial across-seed variability; these comparisons do not establish a general performance effect.
+4. The available comparisons do not justify a universal feature-selection rule; results vary by architecture and are limited to this fixed evaluation cohort.
 
-#### Validation-Selected Model Performance
-Among candidate architectures, Enhanced LSTM achieved the highest validation Macro F1 (0.7669) and was selected for per-class evaluation without inspecting test labels. Table VII details its performance on the locked 671 test cases.
+#### F. Per-Class Test Performance & Confusion Matrix
+The validation-selected Enhanced LSTM (single run, seed 42) was evaluated for per-class performance on the locked 671-row test cohort, all target year 2013 (Table VIII). This single-seed result is separate from the five-seed means in Table IV.
 
-#### Table VII. Per-Class Test Performance (Validation-Selected Enhanced LSTM, Seed 42)
+#### TABLE VIII. PER-CLASS TEST PERFORMANCE (VALIDATION-SELECTED ENHANCED LSTM, SEED 42, LOCKED 671-ROW TEST COHORT, TARGET YEAR 2013)
 | Violent Burden Class | Precision | Recall | F1-Score | Support |
 |---|---:|---:|---:|---:|
 | **Class 1 (Lowest)** | 0.8629 | 0.9469 | 0.9030 | 113 |
@@ -305,7 +331,34 @@ Among candidate architectures, Enhanced LSTM achieved the highest validation Mac
 | **Class 4 (Moderate-to-High)** | 0.5946 | 0.6069 | 0.6007 | 145 |
 | **Class 5 (Highest)** | 0.9115 | 0.7543 | 0.8255 | 232 |
 
-The model achieves strong discrimination at the extremes (F1 = 0.9030 for Class 1 and 0.8255 for Class 5), while intermediate classes exhibit lower precision and recall due to minor boundary transitions across adjacent crime burdens.
+The confusion matrix for this validation-selected model is illustrated in Fig. 4.
+
+![Fig. 4. Confusion matrix for the validation-selected Enhanced LSTM model on the locked 671-row test cohort, all target year 2013 (single-seed v4 run, seed 42).](../../outputs/reports/paper_figures/selected_v4_enhanced_lstm_confusion_matrix.png)
+*Fig. 4. Confusion matrix for the validation-selected Enhanced LSTM model on the locked 671-row test cohort, all target year 2013 (single-seed v4 run, seed 42).*
+
+As shown in Table VIII and Fig. 4, the model achieves strong discrimination at the extremes (F1 = 0.9030 for Class 1 and 0.8255 for Class 5), while intermediate classes exhibit lower precision and recall due to minor boundary transitions across adjacent crime burdens. Crucially, Fig. 4 represents a single-seed v4 run (seed 42) and is not a five-seed average matrix.
+
+#### G. Methodological Disclosure on Historical Classification vs Forecasting
+In previous project iterations, an MLP model trained on contemporaneous (same-year) inputs was reported to achieve 90.76% accuracy on a random 80:20 split. A rigorous data audit established that this result was an artifact of severe target–predictor circularity: nine violent IPC features directly constituted 76.592% of the target violent crime burden. When same-year features are provided, the classifier reconstructs the target from its own components rather than forecasting future crime. Furthermore, random train–test splitting across years leaked district-specific constants. Consequently, the historical 90.76% result is methodologically invalid for forecasting and is excluded from direct comparative evaluation. Under the corrected chronological protocol, the enhanced LSTM achieved mean accuracy 0.7273 ± 0.0061 and mean Macro F1 0.7097 ± 0.0066 across five seeds on the locked 671-row 2013 target-year cohort. These results are a temporal holdout benchmark; target-predictor source overlap and historical release availability remain limitations.
+
+#### H. Scientific Rigor, Governance, and Limitations
+To maintain academic integrity and conference-level standards:
+1. **Primary Metric**: Macro F1 is prioritized over raw accuracy because of class imbalance across the five burden levels.
+2. **Statistical Governance**: Performance differences across seeds characterize optimization variability rather than population sampling uncertainty; no claims of statistical significance are made without formal non-parametric hypothesis testing.
+3. **Causality & Real-Time Bounds**: The empirical findings reflect associative historical patterns and do not assert causal social relationships. Furthermore, the pipeline operates on annual district aggregations and is not designed for tactical real-time policing intervention.
+4. **Cohort Reuse Disclosure**: The 671-case locked test cohort was evaluated repeatedly across comparative experiment cycles and is reported transparently as a locked comparative evaluation cohort rather than a virgin one-time benchmark.
+
+---
+
+## 5. Conclusion
+
+This paper presented a comprehensive computational analysis of crime patterns across urban and national jurisdictions using Machine Learning and Deep Learning. By auditing data quality, addressing class imbalance, applying chronological evaluation, and disclosing target-predictor overlap and data-availability limits, the study reports reproducible empirical benchmarks for the saved NCRB experiments.
+
+For the Chicago dataset, seven machine learning and deep learning models were developed to classify crime incidents into Domestic and Non-Domestic categories. On the unseen 2025 test cohort of 236,927 records, all models attained more than 82% accuracy. The FT-Transformer achieved the highest overall accuracy of 83.32%, while the Multi-Layer Perceptron (MLP) with embeddings delivered the strongest balanced accuracy (83.36%), recall (83.50%), F1-score (65.56%), and ROC-AUC (91.36%), demonstrating the effectiveness of tabular deep learning architectures for urban crime classification.
+
+For the Indian NCRB dataset, the study addressed severe methodological weaknesses present in early experiments, specifically target–predictor circularity (where same-year features directly accounted for 76.592% of the target burden) and random temporal leakage. Under a corrected chronological protocol utilizing frozen training-derived quantile thresholds and strictly historical three-year sequences ($[t-3, t-2, t-1]$), recurrent models were evaluated across five random seeds on a locked 671-row test cohort (all target year 2013). The Enhanced LSTM achieved mean accuracy 0.7273 ± 0.0061 and mean Macro F1 0.7097 ± 0.0066 (mean macro OvR ROC-AUC 0.9364 ± 0.0017), while the Enhanced GRU achieved mean accuracy 0.7249 ± 0.0082 and mean Macro F1 0.7083 ± 0.0076, substantially outperforming the naive majority-class baseline (Macro F1 = 0.1028) and tabular logistic regression (Macro F1 = 0.6761).
+
+A five-seed forward one-feature addition study showed that changes in test Macro F1 depended on the feature and recurrent architecture. Because predictors share some source components with the burden target and the comparison uses one fixed cohort, these results are descriptive rather than causal evidence or proof of generalizable feature benefit. The forecast inputs are year-aligned, although operational historical data availability and indirect category overlap remain unresolved.
 
 ---
 
@@ -328,4 +381,4 @@ The model achieves strong discrimination at the extremes (F1 = 0.9030 for Class 
 [15] Cao, X., & Zhang, L. (2026). Social network analysis for crime prediction under social computing and deep learning technology. *Scientific Reports*, 16, 4769. https://doi.org/10.1038/s41598-025-34891-7  
 [16] Tarawneh, H. H., Halalsheh, N. Z., Sulaiman, B. A., Alhajjaj, H. A., & Atieh, N. N. (2025). Artificial intelligence as a tool to enhance social interventions in reducing crime. *Frontiers in Artificial Intelligence*, 8, 1661266. https://doi.org/10.3389/frai.2025.1661266  
 [17] Alhammadi, R. K. M. A. (2024). Analyzing crime patterns through artificial intelligence [Master's thesis, Rochester Institute of Technology]. *RIT Digital Institutional Repository*. https://repository.rit.edu/theses/11930  
-[18] İlgün, E. G., & Dener, M. (2025). Exploratory data analysis, time series analysis, crime type prediction, and trend forecasting in crime data using machine learning, deep learning, and statistical methods. *Neural Computing and Applications*, 37, 11773–11798. https://doi.org/10.1007/s00521-025-11094-9  
+[18] İlgün, E. G., & Dener, M. (2025). Exploratory data analysis, time series analysis, crime type prediction, and trend forecasting in crime data using machine learning, deep learning, and statistical methods. *Neural Computing and Applications*, 37, 11773–11798. https://doi.org/10.1007/s00521-025-11094-9

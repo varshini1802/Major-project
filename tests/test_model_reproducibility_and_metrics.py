@@ -52,12 +52,12 @@ class ModelReproducibilityAndMetricsTests(unittest.TestCase):
         np.testing.assert_array_equal(labels, expected)
 
     def test_locked_test_cohort_dimensions(self):
-        """Verify locked test cohort in v4 results has 671 rows spanning 2013-2014."""
+        """Verify the configured 2013-2014 test window contributes 671 saved v4 keys, all targeting 2013."""
         keys_path = self.results_dir / "corrected_v4_controlled_sequence/locked_test_keys.csv"
         self.assertTrue(keys_path.exists(), f"Missing {keys_path}")
         keys_df = pd.read_csv(keys_path)
         self.assertEqual(len(keys_df), 671)
-        self.assertTrue(set(keys_df["YEAR"].unique()).issubset({2013, 2014}))
+        self.assertEqual(set(keys_df["YEAR"].astype(int).unique()), {2013})
         self.assertEqual(len(keys_df.drop_duplicates(subset=["YEAR", "STATE", "UNIT_NAME"])), 671)
 
     def test_metric_calculation_correctness(self):
